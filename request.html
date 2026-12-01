@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Request a service | SuYOG Construction</title>
+<link rel="icon" href="images/logo-round.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#17161a;--mute:#66636b;--line:#ebe6da;--ivory:#faf8f3;--gold:#c99a2e;--gold-d:#97701a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--ivory);line-height:1.6}
+header{background:#fff;border-bottom:1px solid var(--line);padding:.9rem 5%;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.brand{display:flex;align-items:center;gap:.8rem;font:600 1.25rem 'Playfair Display',serif;color:var(--ink);text-decoration:none}
+.brand img{width:46px;height:46px;border-radius:50%}
+.back{color:var(--gold-d);font-size:.85rem;font-weight:600;text-decoration:none}
+main{width:min(560px,92%);margin:3rem auto 4rem;background:#fff;border:1px solid var(--line);border-top:2px solid var(--gold);padding:2.4rem;box-shadow:0 30px 60px -34px rgba(60,45,10,.35)}
+.eyebrow{font-size:.68rem;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--gold-d)}
+h1{font:600 2rem/1.2 'Playfair Display',serif;margin:.5rem 0 .5rem}
+.sub{color:var(--mute);font-size:.93rem;margin-bottom:1.8rem}
+form{display:grid;gap:1.2rem}
+label{display:grid;gap:.45rem;font-size:.68rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+input,select{width:100%;padding:.85rem .95rem;background:var(--ivory);border:1px solid var(--line);border-radius:0;font:400 1rem Inter,system-ui,sans-serif;color:var(--ink)}
+input:focus,select:focus{outline:1px solid var(--gold);border-color:var(--gold)}
+select:disabled{opacity:.55}
+button{padding:1rem;border:0;background:var(--ink);color:#fff;font:600 .8rem Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;cursor:pointer}
+button:hover{background:var(--gold-d)}
+button:disabled{opacity:.6;cursor:wait}
+.fine{font-size:.76rem;color:var(--mute)}
+.hp{position:absolute;left:-9999px}
+#error{color:#a3261b;font-size:.9rem}
+#error a{color:inherit;font-weight:600}
+#thanks{text-align:center}
+#thanks a{display:inline-block;margin-top:1.6rem;color:var(--gold-d);font-weight:600}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html"><img src="images/logo-round.jpg" alt="">SuYOG Construction</a>
+  <a class="back" href="index.html#premium">&larr; Back</a>
+</header>
+<main>
+  <div id="ask">
+    <div class="eyebrow">Premium service</div>
+    <h1 id="title">Service request</h1>
+    <p class="sub">Fill in your details and press Done. We will call you back.</p>
+    <form id="form">
+      <label id="serviceRow">Service<select name="service" id="service" required></select></label>
+      <label>Name<input name="name" autocomplete="name" maxlength="80" required></label>
+      <label>Contact number<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="16" required placeholder="10-digit mobile number"></label>
+      <label>State<select name="state" id="state" required></select></label>
+      <label>City<select name="city" id="city" required disabled></select></label>
+      <label id="otherRow" hidden>Your city or town<input name="other" id="other" maxlength="60"></label>
+      <input class="hp" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button type="submit" id="done">Done</button>
+      <p id="error" role="alert" hidden></p>
+      <p class="fine">Your details are emailed to SuYOG Construction through the FormSubmit mail service, and are used only to contact you about this request.</p>
+    </form>
+  </div>
+  <div id="thanks" hidden>
+    <div class="eyebrow">Request sent</div>
+    <h1>Thank you</h1>
+    <p class="sub">We have received your details and will call you soon.</p>
+    <a href="index.html">Back to home</a>
+  </div>
+</main>
+<script>
+(function(){
+  var EMAIL = "crazyjeetofficial@gmail.com";
+  var WA_NUMBER = "917002451825";
+  var SERVICES = {
+    "permission":"Permission Apply", "vastu":"Vastu Consultation", "architect":"Architect",
+    "civil-drawing":"Civil Drawing", "water-automation":"Water System Automation"
+  };
+  var PLACES = {
+    "Assam":"Guwahati,Silchar,Dibrugarh,Jorhat,Nagaon,Tinsukia,Tezpur,Bongaigaon,Dhubri,Diphu,Goalpara,Barpeta,Nalbari,Mangaldoi,North Lakhimpur,Sivasagar,Golaghat,Karimganj,Hailakandi,Haflong,Kokrajhar,Morigaon,Hojai,Dhemaji,Rangia,Sonari,Duliajan,Digboi,Biswanath Chariali,Udalguri,Mushalpur,Kajalgaon,Hamren,Majuli,Charaideo,Hatsingimari,Pathsala,Lanka,Lumding,Margherita",
+    "Andhra Pradesh":"Visakhapatnam,Vijayawada,Guntur,Nellore,Tirupati,Kurnool",
+    "Arunachal Pradesh":"Itanagar,Naharlagun,Pasighat,Tawang,Ziro,Bomdila",
+    "Bihar":"Patna,Gaya,Bhagalpur,Muzaffarpur,Purnia,Darbhanga",
+    "Chhattisgarh":"Raipur,Bhilai,Bilaspur,Korba,Durg",
+    "Goa":"Panaji,Margao,Vasco da Gama,Mapusa",
+    "Gujarat":"Ahmedabad,Surat,Vadodara,Rajkot,Gandhinagar,Bhavnagar",
+    "Haryana":"Gurugram,Faridabad,Panipat,Ambala,Hisar,Karnal",
+    "Himachal Pradesh":"Shimla,Dharamshala,Mandi,Solan,Kullu",
+    "Jharkhand":"Ranchi,Jamshedpur,Dhanbad,Bokaro,Deoghar",
+    "Karnataka":"Bengaluru,Mysuru,Mangaluru,Hubballi,Belagavi",
+    "Kerala":"Thiruvananthapuram,Kochi,Kozhikode,Thrissur,Kollam",
+    "Madhya Pradesh":"Bhopal,Indore,Gwalior,Jabalpur,Ujjain",
+    "Maharashtra":"Mumbai,Pune,Nagpur,Nashik,Thane,Aurangabad",
+    "Manipur":"Imphal,Thoubal,Bishnupur,Churachandpur,Ukhrul",
+    "Meghalaya":"Shillong,Tura,Jowai,Nongpoh,Williamnagar",
+    "Mizoram":"Aizawl,Lunglei,Champhai,Kolasib,Serchhip",
+    "Nagaland":"Kohima,Dimapur,Mokokchung,Tuensang,Wokha",
+    "Odisha":"Bhubaneswar,Cuttack,Rourkela,Sambalpur,Puri",
+    "Punjab":"Ludhiana,Amritsar,Jalandhar,Patiala,Mohali",
+    "Rajasthan":"Jaipur,Jodhpur,Udaipur,Kota,Ajmer,Bikaner",
+    "Sikkim":"Gangtok,Namchi,Gyalshing,Mangan",
+    "Tamil Nadu":"Chennai,Coimbatore,Madurai,Tiruchirappalli,Salem",
+    "Telangana":"Hyderabad,Warangal,Nizamabad,Karimnagar,Khammam",
+    "Tripura":"Agartala,Udaipur,Dharmanagar,Kailashahar,Belonia",
+    "Uttar Pradesh":"Lucknow,Kanpur,Varanasi,Agra,Noida,Ghaziabad,Prayagraj",
+    "Uttarakhand":"Dehradun,Haridwar,Haldwani,Roorkee,Nainital",
+    "West Bengal":"Kolkata,Siliguri,Durgapur,Asansol,Howrah,Jalpaiguri,Cooch Behar",
+    "Andaman and Nicobar Islands":"Port Blair",
+    "Chandigarh":"Chandigarh",
+    "Dadra and Nagar Haveli and Daman and Diu":"Daman,Diu,Silvassa",
+    "Delhi":"New Delhi,Delhi",
+    "Jammu and Kashmir":"Srinagar,Jammu,Anantnag,Baramulla",
+    "Ladakh":"Leh,Kargil",
+    "Lakshadweep":"Kavaratti",
+    "Puducherry":"Puducherry,Karaikal,Mahe,Yanam"
+  };
+  var OTHER = "Other (type below)";
+
+  function $(id){ return document.getElementById(id); }
+  function fill(sel, first, values){
+    sel.innerHTML = "";
+    sel.add(new Option(first, ""));
+    values.forEach(function(v){ sel.add(new Option(v, v)); });
+  }
+  var form = $('form'), service = $('service'), state = $('state'), city = $('city');
+
+  service.add(new Option("Select service", ""));
+  Object.keys(SERVICES).forEach(function(k){ service.add(new Option(SERVICES[k], k)); });
+  var picked = new URLSearchParams(location.search).get('service');
+  if (SERVICES.hasOwnProperty(picked)) {
+    service.value = picked;
+    $('title').textContent = SERVICES[picked];
+    $('serviceRow').hidden = true;
+  }
+
+  var names = Object.keys(PLACES);
+  fill(state, "Select state", [names[0]].concat(names.slice(1).sort()));  // Assam stays on top
+  fill(city, "Select state first", []);
+
+  function showOther(){
+    var on = city.value === OTHER;
+    $('otherRow').hidden = !on;
+    $('other').required = on;
+  }
+  state.onchange = function(){
+    if (state.value) fill(city, "Select city", PLACES[state.value].split(',').sort().concat(OTHER));
+    else fill(city, "Select state first", []);
+    city.disabled = !state.value;
+    showOther();
+  };
+  city.onchange = showOther;
+
+  function fail(text){
+    var e = $('error');
+    e.textContent = text + " ";
+    var a = document.createElement('a');
+    a.href = 'https://wa.me/' + WA_NUMBER; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = "Message us on WhatsApp instead.";
+    e.appendChild(a);
+    e.hidden = false;
+  }
+
+  form.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var f = form.elements, phone = f.phone.value.replace(/[\s-]/g, '');
+    $('error').hidden = true;
+    if (!/^(\+91|0)?[6-9]\d{9}$/.test(phone)) { fail("Please enter a valid 10-digit mobile number."); return; }
+    if (!f.name.value.trim()) { fail("Please enter your name."); return; }
+
+    var title = SERVICES[service.value];
+    $('done').disabled = true; $('done').textContent = "Sending...";
+    fetch('https://formsubmit.co/ajax/' + EMAIL, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json', 'Accept':'application/json'},
+      body: JSON.stringify({
+        _subject: "New request: " + title, _template: "table", _honey: f._honey.value,
+        Service: title, Name: f.name.value.trim(), "Contact number": phone,
+        State: state.value, City: city.value === OTHER ? $('other').value.trim() : city.value
+      })
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if (String(d.success) !== "true") throw new Error(d.message);
+      $('ask').hidden = true; $('thanks').hidden = false;
+    })
+    .catch(function(){
+      $('done').disabled = false; $('done').textContent = "Done";
+      fail("Your request could not be sent.");
+    });
+  });
+})();
+</script>
+</body>
+</html>

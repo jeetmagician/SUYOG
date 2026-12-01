@@ -7,3 +7,7 @@ Static site: open `index.html` in a browser. No build step.
 
 To edit: set `WA_NUMBER` near the bottom of `index.html`, and replace the placeholder
 phone, email, address and project tiles.
+
+- `request.html`: premium service request form. Requests are emailed through
+  FormSubmit (formsubmit.co); the address must be activated once from the first
+  email it sends. The form only works over http/https, not from a file.
